@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { fetchImageRecords, uploadImageAndWait } from './services/api.js'
 import ImageUploadDialog from './components/ImageUploadDialog.jsx'
+import './App.css'
 
 const FILTERS = [
   { value: 'ALL', label: 'All images' },
@@ -50,49 +51,42 @@ function formatTimestamp(value) {
 
 function StatCard({ label, value, detail, icon: Icon, tone }) {
   return (
-    <article className="rounded-2xl border border-white/[0.07] bg-[#111827] p-5 shadow-lg shadow-black/10">
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-400">{label}</p>
-        <span className={`rounded-xl p-2.5 ${tone}`}>
+    <article className="stat-card">
+      <div className="stat-card-top">
+        <p className="stat-label">{label}</p>
+        <span className={`stat-icon ${tone}`}>
           <Icon size={19} aria-hidden="true" />
         </span>
       </div>
-      <p className="text-3xl font-semibold tracking-tight text-white">{value}</p>
-      <p className="mt-2 text-xs text-slate-500">{detail}</p>
+      <p className="stat-value">{value}</p>
+      <p className="stat-detail">{detail}</p>
     </article>
   )
 }
 
 function PipelineOverview() {
   return (
-    <section className="rounded-2xl border border-white/[0.07] bg-[#111827] p-5 shadow-lg shadow-black/10 sm:p-6">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <section className="pipeline-panel">
+      <div className="section-heading">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-400">
-            Event-driven workflow
-          </p>
-          <h2 className="mt-2 text-lg font-semibold text-white">Processing pipeline</h2>
-          <p className="mt-1 text-sm text-slate-400">
-            From an S3 upload to searchable OCR results in this dashboard.
-          </p>
+          <p className="eyebrow">System map</p>
+          <h2>Processing pipeline</h2>
+          <p>From S3 upload to searchable OCR results.</p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[0.07] px-3 py-1.5 text-xs font-medium text-emerald-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          Existing AWS pipeline
-        </span>
+        <span className="workflow-status"><span />Existing AWS pipeline</span>
       </div>
 
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+      <ol className="process-steps">
         {PIPELINE_STEPS.map((step, index) => (
-          <li key={step.number} className="relative min-w-0 rounded-xl border border-white/[0.06] bg-[#0b1120] p-3.5">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-wider text-blue-400">{step.number}</span>
+          <li key={step.number} className="process-step">
+            <div className="process-step-top">
+              <span className="process-step-number">{step.number}</span>
               {index < PIPELINE_STEPS.length - 1 && (
-                <ArrowRight className="text-slate-600 xl:hidden" size={14} aria-hidden="true" />
+                <ArrowRight className="process-step-arrow" size={14} aria-hidden="true" />
               )}
             </div>
-            <h3 className="text-sm font-medium leading-snug text-slate-200">{step.title}</h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{step.service}</p>
+            <h3>{step.title}</h3>
+            <p>{step.service}</p>
           </li>
         ))}
       </ol>
@@ -106,7 +100,7 @@ function ImageThumbnail({ src, filename }) {
 
   if (failed) {
     return (
-      <div className="flex aspect-[16/10] items-center justify-center bg-[#0b1120] text-slate-600">
+      <div className="image-thumbnail-fallback">
         <div className="flex flex-col items-center gap-2">
           <ImageIcon size={25} aria-hidden="true" />
           <span className="text-xs">Preview unavailable</span>
@@ -122,7 +116,7 @@ function ImageThumbnail({ src, filename }) {
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailedSrc(src)}
-      className="aspect-[16/10] w-full bg-[#0b1120] object-cover"
+      className="image-thumbnail"
     />
   )
 }
@@ -132,37 +126,31 @@ function ImageCard({ record, onInspect }) {
   const status = record.status.trim().toUpperCase()
   const isSuccess = status === 'SUCCESS'
   const isFailed = status === 'OCR_FAILED'
-  const statusStyle = isSuccess
-    ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300'
-    : isFailed
-      ? 'border-rose-400/20 bg-rose-400/[0.08] text-rose-300'
-      : 'border-slate-400/15 bg-slate-400/[0.06] text-slate-300'
+  const statusStyle = isSuccess ? 'status-success' : isFailed ? 'status-failed' : 'status-other'
   const preview = record.extracted_text.trim()
 
   return (
-    <article className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#0d1423] transition-colors hover:border-white/[0.13]">
+    <article className="image-card">
       <ImageThumbnail src={record.thumbnail_url} filename={filename} />
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="min-w-0 break-words text-sm font-medium text-slate-100" title={filename}>
+      <div className="image-card-body">
+        <div className="image-card-heading">
+          <h3 title={filename}>
             {filename}
           </h3>
-          <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-wide ${statusStyle}`}>
+          <span className={`image-status ${statusStyle}`}>
             {status || 'UNKNOWN'}
           </span>
         </div>
-        <p className="mt-2 text-xs text-slate-500">{formatTimestamp(record.processed_at)}</p>
-        <div className="mt-4 border-t border-white/[0.06] pt-3">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-            Extracted text
-          </p>
-          <p className="line-clamp-3 min-h-[3.75rem] whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-400">
+        <p className="image-processed-at">{formatTimestamp(record.processed_at)}</p>
+        <div className="image-card-ocr">
+          <p className="image-card-ocr-label">Extracted text</p>
+          <p className="image-card-ocr-text">
             {preview || 'No text was extracted for this image.'}
           </p>
           <button
             type="button"
             onClick={() => onInspect(record)}
-            className="mt-3 text-xs font-medium text-blue-400 transition hover:text-blue-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+            className="inspect-text-button"
           >
             Inspect full OCR text
           </button>
@@ -335,97 +323,89 @@ function App() {
       : 'API connected'
 
   return (
-    <div className="min-h-screen bg-[#090d18] text-white">
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-white/[0.07] bg-[#0b101d] p-6 md:flex">
-        <div className="mb-12 flex items-center gap-3">
-          <div className="rounded-xl bg-blue-600 p-2.5 text-white shadow-lg shadow-blue-900/30">
+    <div className="imageflow-shell min-h-screen">
+      <aside className="dashboard-sidebar">
+        <div className="brand-lockup">
+          <div className="brand-mark">
             <ImageIcon size={22} aria-hidden="true" />
           </div>
           <div>
-            <p className="text-lg font-bold tracking-tight">ImageFlow</p>
-            <p className="text-xs text-slate-500">Processing platform</p>
+            <p className="brand-name">ImageFlow</p>
+            <p className="brand-caption">IMAGE PROCESSING</p>
           </div>
         </div>
 
-        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-600">
-          Workspace
-        </p>
-        <nav aria-label="Main navigation" className="space-y-1.5">
+        <p className="nav-caption">Workspace</p>
+        <nav aria-label="Main navigation" className="sidebar-nav">
           <a
             href="#overview"
-            className="flex items-center gap-3 rounded-xl bg-blue-500/10 px-3 py-3 text-sm font-medium text-blue-300"
+            className="sidebar-link active"
             aria-current="page"
           >
             <LayoutDashboard size={18} aria-hidden="true" />
             Dashboard
           </a>
-          <a href="#processed-images" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 transition hover:bg-white/[0.04] hover:text-white">
+          <a href="#processed-images" className="sidebar-link">
             <ImageIcon size={18} aria-hidden="true" />
             Processed images
           </a>
-          <a href="#pipeline" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 transition hover:bg-white/[0.04] hover:text-white">
+          <a href="#pipeline" className="sidebar-link">
             <FileText size={18} aria-hidden="true" />
             Pipeline
           </a>
         </nav>
 
-        <div className="mt-auto rounded-2xl border border-white/[0.07] bg-[#111827] p-4">
-          <div className="flex items-center gap-2.5">
+        <div className="sidebar-connection">
+          <div className="sidebar-connection-title">
             {error
               ? <AlertCircle size={16} className="text-rose-400" aria-hidden="true" />
               : <Activity size={16} className={loading ? 'text-amber-300' : 'text-emerald-400'} aria-hidden="true" />}
-            <span className="text-sm font-medium text-slate-200">{connectionLabel}</span>
+            <span>{connectionLabel}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-500">
+          <p>
             Records are loaded from your deployed API in ap-south-1.
           </p>
         </div>
       </aside>
 
-      <main id="overview" className="min-w-0 px-4 py-6 sm:px-6 lg:px-9 lg:py-9 md:ml-64">
-        <header className="mb-8 flex flex-col gap-5 border-b border-white/[0.07] pb-7 sm:flex-row sm:items-center sm:justify-between">
+      <main id="overview" className="dashboard-main">
+        <header className="page-header">
           <div>
-            <p className="mb-2 text-xs font-medium text-slate-500">Workspace <span className="px-1.5 text-slate-700">/</span> Overview</p>
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Image processing dashboard
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-400">
-              Monitor processed images, OCR outcomes, and your serverless workflow.
-            </p>
+            <p className="page-kicker">Workspace <span>/</span> Overview</p>
+            <h1>Image processing</h1>
+            <p className="page-subtitle">A clear view of your image and OCR pipeline.</p>
           </div>
-          <div className="flex flex-col items-start gap-2 sm:items-end">
+          <div className="page-actions">
             <button
               type="button"
               onClick={() => setUploadDialogOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+              className="primary-action"
             >
               <CloudUpload size={17} aria-hidden="true" />
               Upload image
             </button>
-            <p className="max-w-xs text-xs text-slate-600 sm:text-right">
-              Upload directly to S3 and track the processing result.
-            </p>
+            <p>JPG, PNG · Processed in AWS</p>
           </div>
         </header>
 
         {error && (
-          <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-4 text-sm text-rose-200">
+          <div role="alert" className="dashboard-alert">
             <AlertCircle className="mt-0.5 shrink-0 text-rose-400" size={17} aria-hidden="true" />
-            <div className="min-w-0 flex-1">
+            <div>
               <p className="font-medium">Could not refresh image records</p>
-              <p className="mt-1 break-words text-xs leading-relaxed text-rose-200/70">{error}</p>
+              <p>{error}</p>
             </div>
             <button
               type="button"
               onClick={() => void loadRecords()}
-              className="shrink-0 text-xs font-semibold text-rose-200 underline underline-offset-4 hover:text-white"
+              className="alert-retry"
             >
               Try again
             </button>
           </div>
         )}
 
-        <section aria-label="Image processing statistics" className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="Image processing statistics" className="stat-grid">
           <StatCard
             label="Total images processed"
             value={records.length.toLocaleString()}
@@ -456,19 +436,18 @@ function App() {
           />
         </section>
 
-        <section id="pipeline" className="mb-7">
+        <section id="pipeline" className="pipeline-section">
           <PipelineOverview />
         </section>
 
-        <section id="processed-images" className="rounded-2xl border border-white/[0.07] bg-[#111827] p-4 shadow-lg shadow-black/10 sm:p-6">
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <section id="processed-images" className="records-panel">
+          <div className="records-heading">
             <div>
-              <h2 className="text-lg font-semibold text-white">Processed images</h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Thumbnails and OCR results returned by your AWS backend.
-              </p>
+              <p className="eyebrow">Library</p>
+              <h2>Processed images</h2>
+              <p>Images and OCR results returned by your AWS backend.</p>
               {lastUpdated && (
-                <p className="mt-2 text-xs text-slate-600">
+                <p className="last-updated">
                   Last updated {formatTimestamp(lastUpdated.toISOString())}
                 </p>
               )}
@@ -477,32 +456,32 @@ function App() {
               type="button"
               onClick={() => void loadRecords()}
               disabled={loading}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-white/[0.09] bg-white/[0.03] px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:border-white/[0.15] hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="refresh-action"
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
               {loading ? 'Refreshing' : 'Refresh'}
             </button>
           </div>
 
-          <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div role="group" aria-label="Filter images by processing status" className="flex flex-wrap gap-2">
+          <div className="records-toolbar">
+            <div role="group" aria-label="Filter images by processing status" className="filter-tabs">
               {FILTERS.map((filter) => (
                 <button
                   type="button"
                   key={filter.value}
                   aria-pressed={statusFilter === filter.value}
                   onClick={() => setStatusFilter(filter.value)}
-                  className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
+                  className={`filter-tab ${
                     statusFilter === filter.value
-                      ? 'bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-400/20'
-                      : 'bg-[#0b1120] text-slate-400 hover:text-slate-200'
+                      ? 'selected'
+                      : ''
                   }`}
                 >
                   {filter.label}
                 </button>
               ))}
             </div>
-            <label className="flex w-full items-center gap-2.5 rounded-lg border border-white/[0.08] bg-[#0b1120] px-3 py-2.5 text-slate-500 focus-within:border-blue-400/40 lg:max-w-xs">
+            <label className="search-control">
               <Search size={16} aria-hidden="true" />
               <input
                 type="search"
@@ -510,41 +489,41 @@ function App() {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search filenames..."
                 aria-label="Search image filenames"
-                className="min-w-0 flex-1 bg-transparent text-sm text-slate-200 outline-none placeholder:text-slate-600"
+                className="search-input"
               />
             </label>
           </div>
 
           {loading && records.length === 0 ? (
-            <div role="status" className="flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] text-center">
+            <div role="status" className="records-empty">
               <RefreshCw size={24} className="animate-spin text-blue-400" aria-hidden="true" />
-              <p className="mt-4 text-sm font-medium text-slate-300">Loading image records</p>
-              <p className="mt-1 text-xs text-slate-500">Connecting to the deployed images API.</p>
+              <p>Loading image records</p>
+              <span>Connecting to the deployed images API.</span>
             </div>
           ) : error && records.length === 0 ? (
-            <div className="flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-rose-400/15 px-5 text-center">
+            <div className="records-empty">
               <AlertCircle size={25} className="text-rose-400" aria-hidden="true" />
-              <h3 className="mt-3 text-sm font-medium text-slate-200">Records could not be loaded</h3>
-              <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+              <h3>Records could not be loaded</h3>
+              <p>
                 Check the API connection and try refreshing. No sample records are displayed.
               </p>
             </div>
           ) : records.length === 0 ? (
-            <div className="flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] px-5 text-center">
+            <div className="records-empty">
               <ImageIcon size={28} className="text-slate-600" aria-hidden="true" />
-              <h3 className="mt-3 text-sm font-medium text-slate-300">No processed images yet</h3>
-              <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+              <h3>No processed images yet</h3>
+              <p>
                 When images are processed by your existing S3 and Lambda workflow, their records will appear here.
               </p>
             </div>
           ) : visibleRecords.length === 0 ? (
-            <div className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] px-5 text-center">
+            <div className="records-empty compact">
               <Search size={24} className="text-slate-600" aria-hidden="true" />
-              <h3 className="mt-3 text-sm font-medium text-slate-300">No matching images</h3>
-              <p className="mt-1 text-xs text-slate-500">Try another filename or processing status filter.</p>
+              <h3>No matching images</h3>
+              <p>Try another filename or processing status filter.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <div className="image-grid">
               {visibleRecords.map((record, index) => (
                 <ImageCard
                   key={`${record.image_key}-${record.processed_at}-${index}`}
@@ -556,8 +535,8 @@ function App() {
           )}
         </section>
 
-        <footer className="flex flex-col items-center justify-between gap-2 py-7 text-center text-xs text-slate-600 sm:flex-row sm:text-left">
-          <span>ImageFlow · Serverless image processing &amp; OCR</span>
+        <footer className="dashboard-footer">
+          <span>ImageFlow <i>·</i> Serverless image processing &amp; OCR</span>
           <span>{connectionLabel}</span>
         </footer>
       </main>

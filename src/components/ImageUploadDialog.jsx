@@ -162,7 +162,7 @@ function ImageUploadDialog({ onClose, onRefresh, onUpload }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
+      className="upload-dialog-overlay fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && uploadState !== 'uploading') onClose()
       }}
@@ -171,7 +171,7 @@ function ImageUploadDialog({ onClose, onRefresh, onUpload }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="upload-dialog-title"
-        className="my-auto w-full max-w-2xl rounded-2xl border border-white/10 bg-[#111827] p-5 shadow-2xl sm:p-6"
+        className="upload-dialog my-auto w-full max-w-2xl rounded-2xl border border-white/10 bg-[#111827] p-5 shadow-2xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -202,7 +202,7 @@ function ImageUploadDialog({ onClose, onRefresh, onUpload }) {
             if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false)
           }}
           onDrop={handleDrop}
-          className={`mt-6 flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed px-5 py-7 text-center transition ${
+          className={`upload-dropzone mt-6 flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed px-5 py-7 text-center transition ${
             uploadBusy ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
           } ${
             dragging
@@ -238,7 +238,7 @@ function ImageUploadDialog({ onClose, onRefresh, onUpload }) {
         )}
 
         {selectedFile && (
-          <div className="mt-4 flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-[#0d1423] p-3 sm:flex-row sm:items-center">
+          <div className="selected-upload-file mt-4 flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-[#0d1423] p-3 sm:flex-row sm:items-center">
             <div className="flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#080d17] sm:h-20 sm:w-28">
               {previewUrl
                 ? <img src={previewUrl} alt={`Preview of ${selectedFile.name}`} className="h-full w-full object-contain" />
